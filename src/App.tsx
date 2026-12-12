@@ -4,6 +4,7 @@ import { config } from './config';
 import { BrowserView, MobileView } from 'react-device-detect';
 import SettingsPopup from './SettingsPopup'
 import gear from './images/gear.png'
+import { track, timeBucket } from './analytics'
 
 type BridgeState = {
   num1: number | null
@@ -28,6 +29,9 @@ class App extends Component<{}, BridgeState> {
 
   startTime: number | null
   problem: number[] | null
+  gameMode: number = 1
+  gameCorrect: number = 0
+  gameScore: number = 0
 
   constructor(props: any) {
     super(props)
@@ -38,6 +42,7 @@ class App extends Component<{}, BridgeState> {
     this.submit = this.submit.bind(this)
     this.keydown = this.keydown.bind(this)
     this.tenProblems = this.tenProblems.bind(this)
+    this.singleProblem = this.singleProblem.bind(this)
     this.getScore = this.getScore.bind(this)
     this.clearScore = this.clearScore.bind(this)
     this.openSettings = this.openSettings.bind(this)
@@ -110,12 +115,15 @@ class App extends Component<{}, BridgeState> {
     document.removeEventListener("keydown", this.keydown, false);
 
     let elapsedTime = new Date().getTime() - this.startTime!
+    const isCorrect = answer === this.problem![3]
+    let earned = 0
     this.setState({ answer: answer, answersLocked: true, newProblemsLocked: false })
 
     // If answer is correct
     if (answer === this.problem![3]) {
       // Award points
       let pointsForProblem = this.getScore(elapsedTime)
+      earned = pointsForProblem
       this.setState({
         score: this.state.score + pointsForProblem,
         pointsForProblem: pointsForProblem,
@@ -131,6 +139,13 @@ class App extends Component<{}, BridgeState> {
         incorrectAnswers: this.state.incorrectAnswers + 1,
         clearScoreLocked: false
       })
+    }
+
+    this.gameScore += earned
+    if (isCorrect) this.gameCorrect += 1
+    track('problem_answered', { correct: isCorrect ? 'yes' : 'no', time_bucket: timeBucket(elapsedTime), mode: this.gameMode })
+    if (this.state.problemsRemaining === 0) {
+      track('game_finished', { mode: this.gameMode, correct: this.gameCorrect, score: this.gameScore })
     }
 
     // If there are still problems to display
@@ -155,7 +170,20 @@ class App extends Component<{}, BridgeState> {
 
   // Initiates 10 new problems
   async tenProblems() {
+    this.gameMode = 10
+    this.gameCorrect = 0
+    this.gameScore = 0
+    track('game_started', { mode: 10 })
     this.setState({ problemsRemaining: 9 }, () => { this.onStart() })
+  }
+
+  // Starts a single-problem game
+  singleProblem() {
+    this.gameMode = 1
+    this.gameCorrect = 0
+    this.gameScore = 0
+    track('game_started', { mode: 1 })
+    this.onStart()
   }
 
   // Set program to sleep
@@ -165,6 +193,7 @@ class App extends Component<{}, BridgeState> {
 
   // Resets user score
   clearScore() {
+    track('stats_cleared')
     this.setState({
       correctAnswers: 0,
       incorrectAnswers: 0,
@@ -276,7 +305,7 @@ class App extends Component<{}, BridgeState> {
 
                 {/* Control buttons */}
                 <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "center", height: "20%", width: "40%" }}>
-                  <button disabled={this.state.newProblemsLocked || this.state.problemsRemaining > 0} className="bn30" onClick={() => this.onStart()} >
+                  <button disabled={this.state.newProblemsLocked || this.state.problemsRemaining > 0} className="bn30" onClick={() => this.singleProblem()} >
                     New Problem
                     </button>
                   <button disabled={this.state.newProblemsLocked || this.state.problemsRemaining > 0} className="bn30" onClick={() => this.tenProblems()}>

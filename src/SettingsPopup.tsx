@@ -1,5 +1,6 @@
 import React, { RefObject } from 'react';
 import x from './images/x.png'
+import { track } from './analytics'
 
 type SettingsProps = {
     closeSettings: Function
@@ -18,6 +19,7 @@ type SettingsState = {
 class SettingsPopup extends React.Component<SettingsProps, SettingsState> {
 
     popupRef: RefObject<any>
+    settingsTracked: boolean = false
 
     constructor(props: any) {
         super(props)
@@ -51,8 +53,16 @@ class SettingsPopup extends React.Component<SettingsProps, SettingsState> {
         }
     }
 
+    // Report once per popup open, not on every keystroke
+    trackSettingsChanged() {
+        if (this.settingsTracked) return
+        this.settingsTracked = true
+        track('settings_changed')
+    }
+
     // Update numberDelay
     onNumberDelayChange(event: any) {
+        this.trackSettingsChanged()
         // If valid number
         if (!isNaN(Number(event.target.value))) {
             this.setState({
@@ -63,6 +73,7 @@ class SettingsPopup extends React.Component<SettingsProps, SettingsState> {
 
     // Update problemDelay
     onProblemDelayChange(event: any) {
+        this.trackSettingsChanged()
         // If valid number
         if (!isNaN(Number(event.target.value))) {
             this.setState({
@@ -73,6 +84,7 @@ class SettingsPopup extends React.Component<SettingsProps, SettingsState> {
 
     // Update timeForPoints
     onTimeForPointsChange(event: any, index: number) {
+        this.trackSettingsChanged()
         // If valid number
         if (!isNaN(Number(event.target.value))) {
             let timeForPoints: number[] = this.state.timeForPoints
