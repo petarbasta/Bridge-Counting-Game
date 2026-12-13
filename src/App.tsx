@@ -280,7 +280,10 @@ class App extends Component<{}, BridgeState> {
     this.gen++
     const result: GameResult = { mode: this.state.mode, score: this.gameScore, solved: this.solved }
     track('game_finished', { mode: result.mode, score: result.score, solved: result.solved })
-    this.setState({ running: false, phase: 'idle', showLeaderboard: true, result })
+    this.setState({
+      running: false, phase: 'idle', showLeaderboard: true, result,
+      shown: BLANK, outcome: 'neutral', lastPoints: null, score: 0,
+    })
   }
 
   keydown(event: KeyboardEvent) {
@@ -404,7 +407,7 @@ class App extends Component<{}, BridgeState> {
         {s.showLeaderboard && (
           <LeaderboardModal
             result={s.result}
-            onClose={() => this.setState({ showLeaderboard: false, result: null, shown: BLANK, outcome: 'neutral', lastPoints: null, score: 0 })}
+            onClose={() => this.setState({ showLeaderboard: false, result: null })}
             onPlayAgain={() => this.setState({ showLeaderboard: false, result: null }, this.startGame)}
           />
         )}
