@@ -10,7 +10,7 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
           Work out the fourth: 13 minus the three numbers.
         </p>
         <p className="help">
-          Press the number on screen, or use the keys 0 to 9 and Q, W, E, R for 10, 11, 12 and 13.
+          Press the number on screen, or use the keys 0 to 9 (number row or numpad).
           The faster a correct answer, the more points, up to 10,000.
         </p>
         <p className="help"><b>Endless</b> &mdash; three lives. You get 3 seconds per problem, and the time shrinks with every correct answer.

@@ -113,9 +113,11 @@ class App extends Component<{}, BridgeState> {
   }
 
   // Randomly deal 13 cards to 4 players
-  getProblem() {
+  getProblem(): number[] {
     const numbers = [0, 0, 0, 0]
     for (let i = 0; i < 13; i++) numbers[Math.floor(Math.random() * 4)]++
+    // Keep answers to a single digit (0-9); reroll the ~1 in 7,900 deals where it's 10+
+    if (numbers[3] > 9) return this.getProblem()
     return numbers
   }
 
@@ -298,11 +300,8 @@ class App extends Component<{}, BridgeState> {
     if (event.key === 'Escape' && s.running) { this.restart(); return }
     if (s.phase !== 'answering') return
     const key = event.key.toLowerCase()
+    // Number row and numpad both report '0'-'9'
     if (key.length === 1 && key >= '0' && key <= '9') this.submit(Number(key))
-    else if (key === 'q') this.submit(10)
-    else if (key === 'w') this.submit(11)
-    else if (key === 'e') this.submit(12)
-    else if (key === 'r') this.submit(13)
   }
 
   render() {
@@ -327,7 +326,7 @@ class App extends Component<{}, BridgeState> {
       <div className={'app' + (s.shaking ? ' shake' : '')}>
         {s.shaking && <div className="flash" />}
         <header className="header">
-          <h1>Basta Bridge | Counting Game</h1>
+          <h1><span className="t1">Basta Bridge</span><span className="sep"> | </span><span className="t2">Counting Game</span></h1>
           <div className="header-right">
             <div className="score-box">
               <div className="score-label">Score</div>
@@ -379,7 +378,7 @@ class App extends Component<{}, BridgeState> {
           </div>
 
           <div className="answers">
-            {Array.from({ length: 14 }, (_, key) => (
+            {Array.from({ length: 10 }, (_, key) => (
               <button key={key} className="answer-button" disabled={s.phase !== 'answering'} onClick={() => this.submit(key)}>
                 {key}
               </button>

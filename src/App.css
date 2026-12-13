@@ -128,8 +128,7 @@
 .track { width: min(460px, 90%); height: 6px; background: #2a2238; border-radius: 3px; overflow: hidden; }
 .fill { height: 6px; border-radius: 3px; }
 
-.answers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; max-width: 760px; }
-@media (min-width: 700px) { .answers { grid-template-columns: repeat(14, 1fr); gap: 5px; } }
+.answers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 760px; }
 .answer-button {
   height: 44px;
   border: none;
@@ -258,3 +257,40 @@
 .confetti { position: absolute; top: -14px; width: 7px; height: 12px; animation: confetti-fall linear infinite; }
 .confetti.round { width: 8px; height: 8px; border-radius: 50%; }
 @keyframes confetti-fall { to { transform: translateY(900px) rotate(540deg); } }
+
+/* Desktop: the original look (full-screen black, large serif title, wide outlined number boxes,
+   purple answer buttons), with the new Play buttons and the stats row at the bottom. */
+@media (min-width: 701px) {
+  .app { height: 100vh; min-height: 0; padding: 0; justify-content: flex-start; overflow: hidden; }
+  .header { max-width: none; height: 12vh; padding: 2vh 2vw 0; box-sizing: border-box; align-items: flex-start; }
+  .header h1 { width: 75%; display: flex; justify-content: center; font-size: xxx-large; font-weight: bold; white-space: nowrap; }
+  .header h1 .t1 { width: 38%; text-align: right; }
+  .header h1 .sep { width: 4%; text-align: center; }
+  .header h1 .t2 { width: 38%; text-align: left; }
+  .header-right { width: 22%; justify-content: flex-end; }
+
+  .game { max-width: none; height: 88vh; margin-top: 0; gap: 0; justify-content: flex-start; }
+  .info { height: 7vh; min-height: 0; }
+  .numbers { width: 80%; height: 26vh; align-items: center; gap: 0; }
+  .number-box { width: 20%; height: 60%; margin: 0 1.5%; font-size: xxx-large; border-radius: 5px; border-color: #a18fa1; color: #a18fa1; }
+  .number-box.correct { border-color: green; color: green; }
+  .number-box.wrong { border-color: #990000; color: #990000; }
+  .track { margin-bottom: 1vh; }
+
+  .answers { display: flex; gap: 0; width: 80%; max-width: none; height: 10vh; align-items: center; }
+  .answer-button { margin: 0.5%; height: 90%; width: 9%; padding: 0; border: 1px solid black; font-size: larger; }
+  .answer-button:disabled { opacity: 1; background-image: linear-gradient(45deg, #954e97, #954eff); }
+  .answer-button:hover:enabled { box-shadow: 0 12px 24px rgba(128, 128, 128, 0.1); }
+
+  .last { height: 12vh; display: flex; align-items: center; font-size: xxx-large; font-weight: bold; }
+  .last.correct { color: green; }
+  .last.wrong { color: #990000; }
+
+  .bottom { height: 22vh; justify-content: center; gap: 1.2vh; }
+  .outline-pill { box-shadow: 1px 1px 10px rgba(255, 255, 255, 0.438); }
+  .outline-pill span { font-size: medium; }
+
+  .stats { height: 12vh; margin-top: 0; grid-template-columns: repeat(5, auto); align-content: center; gap: 0 44px; }
+  .stat span { color: #9a86b0; font-size: large; }
+  .stat b { color: #ead8f3; font-size: 26px; }
+}
