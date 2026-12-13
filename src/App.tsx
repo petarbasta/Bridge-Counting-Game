@@ -376,6 +376,7 @@ class App extends Component<{}, BridgeState> {
               </div>
             ) : (
               <div className="seg">
+                <div className="seg-thumb" style={{ transform: s.mode === 'timed' ? 'translateX(100%)' : 'translateX(0%)' }} />
                 {(['endless', 'timed'] as Mode[]).map(m => (
                   <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })}>
                     {m === 'endless' ? 'Endless' : 'Timed'}

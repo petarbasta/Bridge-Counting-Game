@@ -142,6 +142,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
         )}
         {!result && (
           <div className="seg seg-center">
+            <div className="seg-thumb" style={{ transform: modeTab === 'timed' ? 'translateX(100%)' : 'translateX(0%)' }} />
             {MODES.map(m => (
               <button type="button" key={m} className={'seg-btn' + (m === modeTab ? ' seg-on' : '')} onClick={() => setModeTab(m)}>{MODE_LABEL[m]}</button>
             ))}
