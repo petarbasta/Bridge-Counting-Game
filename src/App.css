@@ -148,7 +148,7 @@
 .last.correct { color: var(--green); }
 .last.wrong { color: var(--red); }
 
-.bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; margin-top: 28px; }
 .play {
   background-image: linear-gradient(45deg, #a657a8, #a366ff);
   border: none;
@@ -299,7 +299,7 @@
   .last.correct { color: green; }
   .last.wrong { color: #990000; }
 
-  .bottom { height: 22vh; justify-content: center; gap: 1.2vh; }
+  .bottom { height: 22vh; justify-content: center; gap: 1.2vh; margin-top: 5vh; }
   .outline-pill { box-shadow: 1px 1px 10px rgba(255, 255, 255, 0.438); }
   .outline-pill span { font-size: medium; }
 }
