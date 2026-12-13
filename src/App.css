@@ -294,3 +294,6 @@
   .stat span { color: #9a86b0; font-size: large; }
   .stat b { color: #ead8f3; font-size: 26px; }
 }
+
+.card-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--muted, #9a86b0); font-size: 26px; line-height: 1; cursor: pointer; z-index: 3; }
+.card-x:hover { color: #fff; }

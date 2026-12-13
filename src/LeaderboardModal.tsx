@@ -40,7 +40,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   const [local, setLocal] = useState(false)
   const [modeTab, setModeTab] = useState<Mode>(result ? result.mode : 'endless')
   const [tab, setTab] = useState<Period>('daily')
-  const [name, setName] = useState(getSavedName())
+  const [name, setName] = useState(getSavedName() || 'Anonymous')
   const [savedId, setSavedId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
@@ -106,6 +106,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   return (
     <div className="overlay" onMouseDown={result ? undefined : onClose}>
       <form className="card" onMouseDown={e => e.stopPropagation()} onSubmit={save}>
+        <button type="button" className="card-x" aria-label="Close" onClick={onClose}>×</button>
         {made && celebrate && <Confetti />}
         {made && <div className="trophy-badge" aria-hidden="true">🏆</div>}
         <h2 className="card-title">{title}</h2>
@@ -160,13 +161,9 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
           )}
         </div>
         {local && <p className="card-note small">Online leaderboard unavailable. Scores are saved on this device.</p>}
-        {showName && (
-          <button type="button" className="link-btn" onClick={onClose}>Don't save</button>
-        )}
-        {(!result || !showName) && (
+        {result && !showName && (
           <div className="card-actions">
-            <button type="button" className="btn-outline" onClick={onClose}>Close</button>
-            {result && <button type="button" className="btn-solid" onClick={onPlayAgain}>Play again</button>}
+            <button type="button" className="btn-solid" onClick={onPlayAgain}>Play again</button>
           </div>
         )}
       </form>
