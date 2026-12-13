@@ -154,7 +154,9 @@
   border: none;
   color: #fff;
   border-radius: 999px;
-  padding: 14px 90px;
+  padding: 14px 24px;
+  width: min(270px, 70vw);
+  text-align: center;
   font-family: inherit;
   font-size: 22px;
   cursor: pointer;
