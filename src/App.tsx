@@ -323,7 +323,7 @@ class App extends Component<{}, BridgeState> {
         <header className="header">
           <h1><span className="t1">Basta Bridge</span><span className="sep"> | </span><span className="t2">Counting Game</span></h1>
           <div className="header-right">
-            <button className="pill" onClick={() => this.setState({ showLeaderboard: true, result: null })} aria-label="Leaderboard">
+            <button className="pill" onClick={() => { track('leaderboard_opened'); this.setState({ showLeaderboard: true, result: null }) }} aria-label="Leaderboard">
               <span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span>
             </button>
           </div>
@@ -397,7 +397,7 @@ class App extends Component<{}, BridgeState> {
               {s.running ? '↻ Restart' : '▶ Play'}
             </button>
             <div className="small-row">
-              <button className="outline-pill" onClick={() => this.setState({ showHelp: true })}><span>How to play</span></button>
+              <button className="outline-pill" onClick={() => { track('how_to_play_opened'); this.setState({ showHelp: true }) }}><span>How to play</span></button>
             </div>
           </div>
         </main>
@@ -405,6 +405,7 @@ class App extends Component<{}, BridgeState> {
         {s.showLeaderboard && (
           <LeaderboardModal
             result={s.result}
+            initialMode={s.mode}
             onClose={() => this.setState({ showLeaderboard: false, result: null })}
             onPlayAgain={() => this.setState({ showLeaderboard: false, result: null }, this.startGame)}
           />

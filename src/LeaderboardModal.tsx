@@ -3,11 +3,13 @@ import {
   Mode, MODES, ModeBoards, Period, PERIODS_HIGH_TO_LOW, ScoreEntry, TOP_N, MAX_NAME_LENGTH,
   loadBoards, rankOf, submitScore, getSavedName, saveName,
 } from './leaderboard'
+import { track } from './analytics'
 
 export type GameResult = { mode: Mode, score: number, solved: number }
 
 type Props = {
   result: GameResult | null
+  initialMode?: Mode
   onClose: () => void
   onPlayAgain: () => void
 }
@@ -35,11 +37,12 @@ function Confetti() {
   return <div className="confetti-layer" aria-hidden="true">{pieces}</div>
 }
 
-export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props) {
+export default function LeaderboardModal({ result, initialMode, onClose, onPlayAgain }: Props) {
   const [data, setData] = useState<ModeBoards | null>(null)
   const [local, setLocal] = useState(false)
-  const [modeTab, setModeTab] = useState<Mode>(result ? result.mode : 'endless')
+  const [modeTab, setModeTab] = useState<Mode>(result ? result.mode : (initialMode || 'endless'))
   const [tab, setTab] = useState<Period>('daily')
+  const [hadSavedName] = useState(() => !!getSavedName())
   const [name, setName] = useState(getSavedName() || 'Anonymous')
   const [savedId, setSavedId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -75,13 +78,25 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   const showName = !!result && made && savedId === null
   const viewingResultMode = !!result && modeTab === result.mode
 
+  const doSubmit = async (finalName: string) => {
+    const id = await submitScore(finalName, result!.mode, result!.score, result!.solved)
+    const local = id.startsWith('local-')
+    track(local ? 'score_submit_failed' : 'score_submitted', {
+      mode: result!.mode,
+      period: madePeriods[0],
+      rank: ranks ? ranks[madePeriods[0]] : 0,
+      name_reused: hadSavedName,
+    })
+    return id
+  }
+
   const save = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (!result || !showName || saving) return
     const finalName = name.trim() || 'Anonymous'
     setSaving(true)
     saveName(finalName)
-    const id = await submitScore(finalName, result.mode, result.score, result.solved)
+    const id = await doSubmit(finalName)
     const fresh = await loadBoards()
     setData(fresh.boards)
     setLocal(fresh.local)
@@ -92,8 +107,9 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   // A score that makes a board is always saved, even if the card is closed without pressing Save.
   const leave = async (then: () => void) => {
     if (showName && !saving) {
-      saveName(name.trim() || 'Anonymous')
-      try { await submitScore(name.trim() || 'Anonymous', result!.mode, result!.score, result!.solved) } catch (e) { /* local fallback inside */ }
+      const finalName = name.trim() || 'Anonymous'
+      saveName(finalName)
+      await doSubmit(finalName)
     }
     then()
   }
