@@ -258,6 +258,8 @@
 .lb-rank.gold { color: var(--gold); }
 .lb-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-me { background: #2a1f55; border-color: var(--purple); }
+.lb-empty { color: #3a2f52; }
+.lb-empty .lb-rank { color: #3a2f52; }
 .lb-pinned { border-top: 1px dashed #3a2f52; margin-top: 4px; padding-top: 4px; }
 
 .card-actions { display: flex; gap: 8px; }

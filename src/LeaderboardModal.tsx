@@ -154,13 +154,18 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
           ))}
         </div>
         <div className="lb-list">
-          {!data && <p className="card-note">Loading…</p>}
-          {data && rows.length === 0 && <p className="card-note">No scores yet.</p>}
           {rows.map((e, i) => (
             <div key={e.id} className={'lb-row' + (e.me ? ' lb-me' : '')}>
               <span className={'lb-rank' + (i < 3 ? ' gold' : '')}>{i + 1}</span>
               <span className="lb-name">{e.name}</span>
               <span>{fmt(e.score)}</span>
+            </div>
+          ))}
+          {Array.from({ length: Math.max(0, TOP_N - rows.length) }, (_, j) => (
+            <div key={'empty' + j} className="lb-row lb-empty">
+              <span className="lb-rank">{rows.length + j + 1}</span>
+              <span className="lb-name">&mdash;</span>
+              <span>&mdash;</span>
             </div>
           ))}
           {pinned !== null && (
