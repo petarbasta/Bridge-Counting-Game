@@ -404,7 +404,7 @@ class App extends Component<{}, BridgeState> {
         {s.showLeaderboard && (
           <LeaderboardModal
             result={s.result}
-            onClose={() => this.setState({ showLeaderboard: false, result: null })}
+            onClose={() => this.setState({ showLeaderboard: false, result: null, shown: BLANK, outcome: 'neutral', lastPoints: null, score: 0 })}
             onPlayAgain={() => this.setState({ showLeaderboard: false, result: null }, this.startGame)}
           />
         )}
