@@ -355,7 +355,7 @@ class App extends Component<{}, BridgeState> {
                     )
                   })}
                 </div>
-                <span className="info-side right">Limit {(s.limitMs / 1000).toFixed(1)} s</span>
+                <span className="info-side right" />
               </div>
             )}
             {s.running && !endless && (
