@@ -12,6 +12,8 @@
   --serif: didot, 'Didot', Georgia, serif;
 }
 
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
 .app {
   min-height: 100vh;
   min-height: 100dvh;
@@ -182,7 +184,7 @@
   width: calc(50% - 3px);
   background: var(--purple);
   border-radius: 999px;
-  transition: transform 0.28s cubic-bezier(0.34, 1.3, 0.4, 1);
+  transition: transform 0.22s ease;
   z-index: 0;
 }
 .seg-btn { position: relative; z-index: 1; background: none; border: none; border-radius: 999px; padding: 7px 26px; color: var(--muted); font-family: inherit; font-size: 14px; cursor: pointer; transition: color 0.2s; }
