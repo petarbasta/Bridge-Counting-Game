@@ -223,6 +223,8 @@
 .card-note { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
 .card-note.small { font-size: 12px; }
 .help { margin: 0; font-size: 15px; line-height: 1.5; }
+.desktop-only { display: none; }
+@media (min-width: 701px) { .desktop-only { display: block; } }
 .final-score { text-align: center; font-size: 40px; line-height: 1; }
 
 .trophy-badge { align-self: center; width: 60px; height: 60px; border-radius: 50%; background: #3b2f0b; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 30px; }

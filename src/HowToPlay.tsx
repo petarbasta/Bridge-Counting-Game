@@ -10,12 +10,14 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
           Work out the fourth: 13 minus the three numbers.
         </p>
         <p className="help">
-          Press the number on screen, or use the keys 0 to 9 (number row or numpad).
-          The faster a correct answer, the more points, up to 10,000.
+          Press the number on screen. The faster a correct answer, the more points, up to 10,000.
         </p>
-        <p className="help"><b>Endless</b> &mdash; three lives. You get 3 seconds per problem, and the time shrinks with every correct answer.
+        <p className="help desktop-only">
+          You can also use the keyboard: the number row or numpad, 0 to 9.
+        </p>
+        <p className="help"><b>Endless:</b> three lives. You get 3 seconds per problem, and the time shrinks with every correct answer.
           A wrong answer or running out of time costs a life.</p>
-        <p className="help"><b>Timed</b> &mdash; 30 seconds on the clock, which runs only while you're answering.
+        <p className="help"><b>Timed:</b> 30 seconds on the clock, which runs only while you're answering.
           A wrong answer scores nothing and costs 3 seconds.</p>
         <div className="card-actions">
           <button type="button" className="btn-solid" onClick={onClose}>Got it</button>
