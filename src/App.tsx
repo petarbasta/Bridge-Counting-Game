@@ -369,21 +369,20 @@ class App extends Component<{}, BridgeState> {
           </div>
 
           <div className="bottom">
-            {s.running ? (
-              <div className="score-box score-above">
+            <div className="score-or-seg">
+              <div className="score-box score-above" style={s.running ? undefined : { visibility: 'hidden' }} aria-hidden={!s.running}>
                 <div className="score-label">Score</div>
                 <div className="score-value">{fmt(s.score)}</div>
               </div>
-            ) : (
-              <div className="seg">
+              <div className="seg" style={s.running ? { visibility: 'hidden', pointerEvents: 'none' } : undefined} aria-hidden={s.running}>
                 <div className="seg-thumb" style={{ transform: s.mode === 'timed' ? 'translateX(100%)' : 'translateX(0%)' }} />
                 {(['endless', 'timed'] as Mode[]).map(m => (
-                  <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })}>
+                  <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })} tabIndex={s.running ? -1 : 0}>
                     {m === 'endless' ? 'Endless' : 'Timed'}
                   </button>
                 ))}
               </div>
-            )}
+            </div>
             <button className="play" onClick={s.running ? this.restart : this.startGame}>
               {s.running ? '↻ Restart' : '▶ Play'}
             </button>
