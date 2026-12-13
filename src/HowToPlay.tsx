@@ -10,7 +10,7 @@ export default function HowToPlay({ onClose }: { onClose: () => void }) {
           Work out the fourth: 13 minus the three numbers.
         </p>
         <p className="help">
-          Press the number on screen. The faster a correct answer, the more points, up to 10,000.
+          Press the number on screen. The faster a correct answer, the more points.
         </p>
         <p className="help desktop-only">
           You can also use the keyboard: the number row or numpad, 0 to 9.
