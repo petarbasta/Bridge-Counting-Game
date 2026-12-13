@@ -390,8 +390,8 @@ class App extends Component<{}, BridgeState> {
           </div>
 
           <div className="bottom">
-            {!s.running && (
-              <div className="seg">
+            {(
+              <div className="seg" style={s.running ? { visibility: 'hidden' } : undefined}>
                 {(['endless', 'timed'] as Mode[]).map(m => (
                   <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })}>
                     {m === 'endless' ? 'Endless' : 'Timed'}

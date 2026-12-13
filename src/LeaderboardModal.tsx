@@ -132,7 +132,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
         )}
         {showName && (
           <div>
-            <div className="name-label"><span>Saved on close. Edit to change name.</span><span>{name.length}/{MAX_NAME_LENGTH}</span></div>
+            <div className="name-label"><span>Name</span><span>{name.length}/{MAX_NAME_LENGTH}</span></div>
             <div className="name-row">
               <input className="text-input" autoFocus maxLength={MAX_NAME_LENGTH} value={name} placeholder="Your name"
                 onChange={e => setName(e.target.value)} />
