@@ -121,7 +121,11 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
         {(made || !result) && <div className="trophy-badge" aria-hidden="true">🏆</div>}
         <h2 className="card-title">{title}</h2>
         {result && <div className="final-score">{fmt(result.score)}</div>}
-        {result && <p className="card-note">{MODE_LABEL[result.mode]} · {result.solved} solved</p>}
+        {result && (
+          <p className="card-note">
+            {result.mode === 'endless' ? MODE_LABEL[result.mode] : `${MODE_LABEL[result.mode]} · ${result.solved} solved`}
+          </p>
+        )}
         {result && ranks && !made && <p className="card-note">You're #{ranks.daily} today.</p>}
         {result && made && ranks && (
           <div className="chips">

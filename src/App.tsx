@@ -332,8 +332,7 @@ class App extends Component<{}, BridgeState> {
         <main className="game">
           <div className="info">
             {s.running && endless && (
-              <div className="info-row">
-                <span className="info-side">{s.attempts} answered</span>
+              <div className="info-row info-row-center">
                 <div className="hearts">
                   {[0, 1, 2].map(i => {
                     const lost = i >= s.lives
@@ -346,7 +345,6 @@ class App extends Component<{}, BridgeState> {
                     )
                   })}
                 </div>
-                <span className="info-side right" />
               </div>
             )}
             {s.running && !endless && (

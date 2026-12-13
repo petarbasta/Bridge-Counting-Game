@@ -88,8 +88,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .info { min-height: 76px; width: 100%; display: flex; align-items: center; justify-content: center; }
 .info-row { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; }
-.info-side { width: 120px; font-size: 13px; color: var(--muted); }
-.info-side.right { text-align: right; }
+.info-row-center { justify-content: center; }
 .clock { position: relative; text-align: center; }
 .clock-label { font-size: 12px; color: var(--muted); }
 .clock-time { font-size: 56px; line-height: 1; }
