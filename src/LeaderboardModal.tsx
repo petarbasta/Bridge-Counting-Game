@@ -118,7 +118,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
       <form className="card" onMouseDown={e => e.stopPropagation()} onSubmit={save}>
         <button type="button" className="card-x" aria-label="Close" onClick={() => leave(onClose)}>×</button>
         {made && celebrate && <Confetti />}
-        {made && <div className="trophy-badge" aria-hidden="true">🏆</div>}
+        {(made || !result) && <div className="trophy-badge" aria-hidden="true">🏆</div>}
         <h2 className="card-title">{title}</h2>
         {result && <div className="final-score">{fmt(result.score)}</div>}
         {result && <p className="card-note">{MODE_LABEL[result.mode]} · {result.solved} solved</p>}
