@@ -42,9 +42,6 @@ type BridgeState = {
   showLeaderboard: boolean
   showHelp: boolean
   result: GameResult | null
-  correctAnswers: number
-  incorrectAnswers: number
-  totalPoints: number
 }
 
 const BLANK: (number | string | null)[] = [null, null, null, null]
@@ -83,9 +80,6 @@ class App extends Component<{}, BridgeState> {
     showLeaderboard: false,
     showHelp: false,
     result: null,
-    correctAnswers: 0,
-    incorrectAnswers: 0,
-    totalPoints: 0,
   }
 
   constructor(props: {}) {
@@ -95,7 +89,6 @@ class App extends Component<{}, BridgeState> {
     this.startGame = this.startGame.bind(this)
     this.restart = this.restart.bind(this)
     this.submit = this.submit.bind(this)
-    this.clearStats = this.clearStats.bind(this)
   }
 
   componentDidMount() {
@@ -222,9 +215,6 @@ class App extends Component<{}, BridgeState> {
       limitMs: this.limit,
       clockMs: this.clock,
       penaltyFlash: penalty,
-      correctAnswers: s.correctAnswers + (correct ? 1 : 0),
-      incorrectAnswers: s.incorrectAnswers + (correct ? 0 : 1),
-      totalPoints: s.totalPoints + points,
     }))
     if (endless && !correct) {
       this.loseLife()
@@ -247,7 +237,6 @@ class App extends Component<{}, BridgeState> {
       lastPoints: 0,
       attempts: this.attempts,
       remainingMs: 0,
-      incorrectAnswers: s.incorrectAnswers + 1,
     }))
     track('problem_answered', { correct: 'timeout', time_bucket: 'timeout', mode: 'endless' })
     this.loseLife()
@@ -285,11 +274,6 @@ class App extends Component<{}, BridgeState> {
     this.setState({ running: false, phase: 'idle', showLeaderboard: true, result })
   }
 
-  clearStats() {
-    track('stats_cleared')
-    this.setState({ correctAnswers: 0, incorrectAnswers: 0, totalPoints: 0 })
-  }
-
   keydown(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     const s = this.state
@@ -307,7 +291,6 @@ class App extends Component<{}, BridgeState> {
   render() {
     const s = this.state
     const endless = s.mode === 'endless'
-    const answered = s.correctAnswers + s.incorrectAnswers
 
     let lineWidth = 0
     let lineColor = '#a366ff'
@@ -404,16 +387,7 @@ class App extends Component<{}, BridgeState> {
             </button>
             <div className="small-row">
               <button className="outline-pill" onClick={() => this.setState({ showHelp: true })}><span>How to play</span></button>
-              <button className="outline-pill" disabled={s.running || answered === 0} onClick={this.clearStats}><span>Clear stats</span></button>
             </div>
-          </div>
-
-          <div className="stats">
-            <div className="stat"><span>Correct</span><b>{s.correctAnswers}</b></div>
-            <div className="stat"><span>Incorrect</span><b>{s.incorrectAnswers}</b></div>
-            <div className="stat"><span>Accuracy</span><b>{answered === 0 ? 'N/A' : (100 * s.correctAnswers / answered).toFixed(1) + '%'}</b></div>
-            <div className="stat"><span>Total points</span><b>{fmt(s.totalPoints)}</b></div>
-            <div className="stat"><span>Average</span><b>{answered === 0 ? 'N/A' : fmt(Math.round(s.totalPoints / answered))}</b></div>
           </div>
         </main>
 

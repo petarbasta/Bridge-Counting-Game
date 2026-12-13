@@ -175,10 +175,6 @@
 .seg-btn { background: none; border: none; border-radius: 999px; padding: 7px 26px; color: var(--muted); font-family: inherit; font-size: 14px; cursor: pointer; }
 .seg-on { background: var(--purple); color: #fff; }
 
-.stats { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; gap: 0 14px; text-align: center; margin-top: 6px; }
-@media (min-width: 700px) { .stats { gap: 14px 44px; } }
-.stat span { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.stat b { font-weight: 400; font-size: 20px; }
 
 .btn-solid, .btn-outline {
   font-family: inherit;
@@ -289,10 +285,6 @@
   .bottom { height: 22vh; justify-content: center; gap: 1.2vh; }
   .outline-pill { box-shadow: 1px 1px 10px rgba(255, 255, 255, 0.438); }
   .outline-pill span { font-size: medium; }
-
-  .stats { height: 12vh; margin-top: 0; grid-template-columns: repeat(5, auto); align-content: center; gap: 0 44px; }
-  .stat span { color: #9a86b0; font-size: large; }
-  .stat b { color: #ead8f3; font-size: 26px; }
 }
 
 .card-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--muted, #9a86b0); font-size: 26px; line-height: 1; cursor: pointer; z-index: 3; }

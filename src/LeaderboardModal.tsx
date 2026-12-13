@@ -140,11 +140,13 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
             </div>
           </div>
         )}
-        <div className="seg seg-center">
-          {MODES.map(m => (
-            <button type="button" key={m} className={'seg-btn' + (m === modeTab ? ' seg-on' : '')} onClick={() => setModeTab(m)}>{MODE_LABEL[m]}</button>
-          ))}
-        </div>
+        {!result && (
+          <div className="seg seg-center">
+            {MODES.map(m => (
+              <button type="button" key={m} className={'seg-btn' + (m === modeTab ? ' seg-on' : '')} onClick={() => setModeTab(m)}>{MODE_LABEL[m]}</button>
+            ))}
+          </div>
+        )}
         <div className="tabs">
           {TABS.map(t => (
             <button type="button" key={t} className={'tab' + (t === tab ? ' tab-on' : '')} onClick={() => setTab(t)}>{TAB_LABEL[t]}</button>
