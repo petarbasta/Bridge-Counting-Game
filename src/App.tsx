@@ -311,10 +311,6 @@ class App extends Component<{}, BridgeState> {
         <header className="header">
           <h1><span className="t1">Basta Bridge</span><span className="sep"> | </span><span className="t2">Counting Game</span></h1>
           <div className="header-right">
-            <div className="score-box">
-              <div className="score-label">Score</div>
-              <div className="score-value">{fmt(s.score)}</div>
-            </div>
             <button className="pill" onClick={() => this.setState({ showLeaderboard: true, result: null })} aria-label="Leaderboard">
               <span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span>
             </button>
@@ -373,6 +369,10 @@ class App extends Component<{}, BridgeState> {
           </div>
 
           <div className="bottom">
+            <div className="score-box score-above">
+              <div className="score-label">Score</div>
+              <div className="score-value">{fmt(s.score)}</div>
+            </div>
             {(
               <div className="seg" style={s.running ? { visibility: 'hidden' } : undefined}>
                 {(['endless', 'timed'] as Mode[]).map(m => (
