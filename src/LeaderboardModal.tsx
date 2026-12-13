@@ -75,17 +75,27 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   const showName = !!result && made && savedId === null
   const viewingResultMode = !!result && modeTab === result.mode
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!result || !name.trim() || saving) return
+  const save = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    if (!result || !showName || saving) return
+    const finalName = name.trim() || 'Anonymous'
     setSaving(true)
-    saveName(name.trim())
-    const id = await submitScore(name, result.mode, result.score, result.solved)
+    saveName(finalName)
+    const id = await submitScore(finalName, result.mode, result.score, result.solved)
     const fresh = await loadBoards()
     setData(fresh.boards)
     setLocal(fresh.local)
     setSavedId(id)
     setSaving(false)
+  }
+
+  // A score that makes a board is always saved, even if the card is closed without pressing Save.
+  const leave = async (then: () => void) => {
+    if (showName && !saving) {
+      saveName(name.trim() || 'Anonymous')
+      try { await submitScore(name.trim() || 'Anonymous', result!.mode, result!.score, result!.solved) } catch (e) { /* local fallback inside */ }
+    }
+    then()
   }
 
   const rows = (() => {
@@ -106,7 +116,7 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
   return (
     <div className="overlay" onMouseDown={result ? undefined : onClose}>
       <form className="card" onMouseDown={e => e.stopPropagation()} onSubmit={save}>
-        <button type="button" className="card-x" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" className="card-x" aria-label="Close" onClick={() => leave(onClose)}>×</button>
         {made && celebrate && <Confetti />}
         {made && <div className="trophy-badge" aria-hidden="true">🏆</div>}
         <h2 className="card-title">{title}</h2>
@@ -122,11 +132,11 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
         )}
         {showName && (
           <div>
-            <div className="name-label"><span>Name for the leaderboard</span><span>{name.length}/{MAX_NAME_LENGTH}</span></div>
+            <div className="name-label"><span>Saved on close. Edit to change name.</span><span>{name.length}/{MAX_NAME_LENGTH}</span></div>
             <div className="name-row">
               <input className="text-input" autoFocus maxLength={MAX_NAME_LENGTH} value={name} placeholder="Your name"
                 onChange={e => setName(e.target.value)} />
-              <button type="submit" className="btn-solid small" disabled={!name.trim() || saving}>{saving ? 'Saving…' : 'Save'}</button>
+              <button type="submit" className="btn-solid small" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
             </div>
           </div>
         )}
@@ -161,9 +171,9 @@ export default function LeaderboardModal({ result, onClose, onPlayAgain }: Props
           )}
         </div>
         {local && <p className="card-note small">Online leaderboard unavailable. Scores are saved on this device.</p>}
-        {result && !showName && (
+        {result && (
           <div className="card-actions">
-            <button type="button" className="btn-solid" onClick={onPlayAgain}>Play again</button>
+            <button type="button" className="btn-solid" onClick={() => leave(onPlayAgain)}>Play again</button>
           </div>
         )}
       </form>
