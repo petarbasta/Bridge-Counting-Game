@@ -369,12 +369,13 @@ class App extends Component<{}, BridgeState> {
           </div>
 
           <div className="bottom">
-            <div className="score-box score-above">
-              <div className="score-label">Score</div>
-              <div className="score-value">{fmt(s.score)}</div>
-            </div>
-            {(
-              <div className="seg" style={s.running ? { visibility: 'hidden' } : undefined}>
+            {s.running ? (
+              <div className="score-box score-above">
+                <div className="score-label">Score</div>
+                <div className="score-value">{fmt(s.score)}</div>
+              </div>
+            ) : (
+              <div className="seg">
                 {(['endless', 'timed'] as Mode[]).map(m => (
                   <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })}>
                     {m === 'endless' ? 'Endless' : 'Timed'}
