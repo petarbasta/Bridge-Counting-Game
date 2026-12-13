@@ -97,13 +97,18 @@ class App extends Component<{}, BridgeState> {
   }
 
   // Returns new problem
-  getProblem() {
+  getProblem(): number[] {
     let numbers = [0, 0, 0, 0]
 
     // Randomly deal 13 cards to 4 players
     for (let i = 0; i < 13; i++) {
       var nextPerson: number = Math.floor(Math.random() * 4)
       numbers[nextPerson] = numbers[nextPerson] + 1
+    }
+
+    // Keep answers to a single digit (0-9); reroll the ~1 in 7,900 deals where it's 10+
+    if (numbers[3] > 9) {
+      return this.getProblem()
     }
 
     return numbers
@@ -220,26 +225,17 @@ class App extends Component<{}, BridgeState> {
   // When key is pressed
   keydown(event: any) {
     let keyPressed = event.keyCode
-    // Only allow 0-9 and q,w,e,r
+    // Only allow 0-9 (number row or numpad)
     if (!this.state.answersLocked && keyPressed >= 48 && keyPressed <= 57) {
       this.submit(keyPressed - 48)
     }
-    if (!this.state.answersLocked && keyPressed === 81) {
-      this.submit(10)
-    }
-    if (!this.state.answersLocked && keyPressed === 87) {
-      this.submit(11)
-    }
-    if (!this.state.answersLocked && keyPressed === 69) {
-      this.submit(12)
-    }
-    if (!this.state.answersLocked && keyPressed === 82) {
-      this.submit(13)
+    if (!this.state.answersLocked && keyPressed >= 96 && keyPressed <= 105) {
+      this.submit(keyPressed - 96)
     }
   }
 
   render() {
-    const numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    const numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     const answerButtons = numbers.map((key) => {
       return (
         <button disabled={this.state.answersLocked} style={{ margin: "0.5%", height: "90%", width: "9%", border: "1px solid black", borderRadius: "5px" }} className="answer_button" key={key} onClick={() => this.submit(key)}>
