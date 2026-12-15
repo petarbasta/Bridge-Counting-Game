@@ -382,13 +382,17 @@ class App extends Component<{}, BridgeState> {
           <div className="panel">
             <div className="panel-top">
               <div className="score-wrap" style={{ visibility: s.running ? 'visible' : 'hidden' }}>
-                <div className={'last ' + (s.lastPoints === 0 ? 'wrong' : 'correct')}>
-                  {s.lastPoints !== null ? '+' + fmt(s.lastPoints) : ''}
+                <div className="score-spacer score-spacer-top" />
+                <div className="score-inner">
+                  <div className={'last ' + (s.lastPoints === 0 ? 'wrong' : 'correct')}>
+                    {s.lastPoints !== null ? '+' + fmt(s.lastPoints) : ''}
+                  </div>
+                  <div className="score-box">
+                    <div className="score-label">Score</div>
+                    <div className="score-value">{fmt(s.score)}</div>
+                  </div>
                 </div>
-                <div className="score-box">
-                  <div className="score-label">Score</div>
-                  <div className="score-value">{fmt(s.score)}</div>
-                </div>
+                <div className="score-spacer score-spacer-bottom" />
               </div>
               <div className="seg" style={{ visibility: s.running ? 'hidden' : 'visible' }}>
                 <div className="seg-thumb" style={{ transform: s.mode === 'timed' ? 'translateX(100%)' : 'translateX(0%)' }} />

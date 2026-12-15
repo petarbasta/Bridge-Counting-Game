@@ -46,16 +46,16 @@ const KEY = `?key=${process.env.NODE_ENV === 'development' ? 'demo' : firebaseCo
 // Filler shown when a board has few or no real scores yet, so it's never empty.
 // Sorted into every board by score, so real scores push them down and eventually off the list.
 const BOTS: ScoreEntry[] = [
-  { id: 'bot-roger', name: 'Roger BOT', score: 100000, solved: 0 },
-  { id: 'bot-mark', name: 'Mark BOT', score: 90000, solved: 0 },
-  { id: 'bot-steve', name: 'Steve BOT', score: 80000, solved: 0 },
-  { id: 'bot-linda', name: 'Linda BOT', score: 70000, solved: 0 },
-  { id: 'bot-kevin', name: 'Kevin BOT', score: 60000, solved: 0 },
-  { id: 'bot-nancy', name: 'Nancy BOT', score: 50000, solved: 0 },
-  { id: 'bot-gary', name: 'Gary BOT', score: 40000, solved: 0 },
-  { id: 'bot-diane', name: 'Diane BOT', score: 30000, solved: 0 },
-  { id: 'bot-frank', name: 'Frank BOT', score: 20000, solved: 0 },
-  { id: 'bot-patty', name: 'Patty BOT', score: 10000, solved: 0 },
+  { id: 'bot-roger', name: 'Roger Bot', score: 100000, solved: 0 },
+  { id: 'bot-mark', name: 'Mark Bot', score: 90000, solved: 0 },
+  { id: 'bot-linda', name: 'Linda Bot', score: 80000, solved: 0 },
+  { id: 'bot-steve', name: 'Steve Bot', score: 70000, solved: 0 },
+  { id: 'bot-kevin', name: 'Kevin Bot', score: 60000, solved: 0 },
+  { id: 'bot-nancy', name: 'Nancy Bot', score: 50000, solved: 0 },
+  { id: 'bot-gary', name: 'Gary Bot', score: 40000, solved: 0 },
+  { id: 'bot-diane', name: 'Diane Bot', score: 30000, solved: 0 },
+  { id: 'bot-frank', name: 'Frank Bot', score: 20000, solved: 0 },
+  { id: 'bot-patty', name: 'Patty Bot', score: 10000, solved: 0 },
 ]
 
 const byScore = (a: ScoreEntry, b: ScoreEntry) => b.score - a.score
