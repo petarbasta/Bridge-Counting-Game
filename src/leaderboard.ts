@@ -43,6 +43,21 @@ const BASE = process.env.NODE_ENV === 'development'
   : `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`
 const KEY = `?key=${process.env.NODE_ENV === 'development' ? 'demo' : firebaseConfig.apiKey}`
 
+// Filler shown when a board has few or no real scores yet, so it's never empty.
+// Sorted into every board by score, so real scores push them down and eventually off the list.
+const BOTS: ScoreEntry[] = [
+  { id: 'bot-roger', name: 'Roger BOT', score: 100000, solved: 0 },
+  { id: 'bot-mark', name: 'Mark BOT', score: 90000, solved: 0 },
+  { id: 'bot-steve', name: 'Steve BOT', score: 80000, solved: 0 },
+  { id: 'bot-linda', name: 'Linda BOT', score: 70000, solved: 0 },
+  { id: 'bot-kevin', name: 'Kevin BOT', score: 60000, solved: 0 },
+  { id: 'bot-nancy', name: 'Nancy BOT', score: 50000, solved: 0 },
+  { id: 'bot-gary', name: 'Gary BOT', score: 40000, solved: 0 },
+  { id: 'bot-diane', name: 'Diane BOT', score: 30000, solved: 0 },
+  { id: 'bot-frank', name: 'Frank BOT', score: 20000, solved: 0 },
+  { id: 'bot-patty', name: 'Patty BOT', score: 10000, solved: 0 },
+]
+
 const byScore = (a: ScoreEntry, b: ScoreEntry) => b.score - a.score
 
 async function runQuery(structuredQuery: object): Promise<StoredScore[]> {
@@ -84,7 +99,8 @@ async function remoteBoards(): Promise<ModeBoards> {
 }
 
 function strip(list: StoredScore[], mode: Mode): ScoreEntry[] {
-  return list.filter(s => s.mode === mode).sort(byScore).map(s => ({ id: s.id, name: s.name, score: s.score, solved: s.solved }))
+  const real = list.filter(s => s.mode === mode).map(s => ({ id: s.id, name: s.name, score: s.score, solved: s.solved }))
+  return [...real, ...BOTS].sort(byScore)
 }
 
 function group(daily: StoredScore[], weekly: StoredScore[], alltime: Record<Mode, StoredScore[]>): ModeBoards {
