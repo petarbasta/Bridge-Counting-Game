@@ -30,6 +30,7 @@
   --m-last-pos: 0%;
   --m-score-label-size: 20px;
   --m-score-value-size: 50px;
+  --track-width: 75%;
 }
 
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -166,6 +167,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .number-box.wrong { border-color: var(--red); color: var(--red); }
 
 .track { width: min(460px, 90%); height: 6px; background: #2a2238; border-radius: 3px; overflow: hidden; }
+
 .fill { height: 6px; border-radius: 3px; }
 
 .answers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 760px; }
@@ -333,7 +335,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .number-box { width: 20%; height: var(--number-box-height); margin: 0 1.5%; font-size: xxx-large; border-radius: 5px; border-color: #a18fa1; color: #a18fa1; }
   .number-box.correct { border-color: green; color: green; }
   .number-box.wrong { border-color: #990000; color: #990000; }
-  .track { margin: var(--track-margin) 0; }
+  .track { width: var(--track-width); margin: var(--track-margin) 0; }
 
   .answers { display: flex; gap: 0; width: 80%; max-width: none; }
   .answer-button { margin: 0 0.5%; height: var(--answer-btn-height); width: 9%; padding: 0; border: 1px solid black; font-size: larger; }
