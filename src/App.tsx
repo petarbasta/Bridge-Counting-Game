@@ -321,6 +321,11 @@ class App extends Component<{}, BridgeState> {
       <div className={'app' + (s.shaking ? ' shake' : '')}>
         {s.shaking && <div className="flash" />}
         <header className="header">
+          <div className="header-left" aria-hidden="true">
+            <button className="pill" tabIndex={-1}>
+              <span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span>
+            </button>
+          </div>
           <h1><span className="t1">Basta Bridge</span><span className="sep"> | </span><span className="t2">Counting Game</span></h1>
           <div className="header-right">
             <button className="pill" onClick={() => { track('leaderboard_opened'); this.setState({ showLeaderboard: true, result: null }) }} aria-label="Leaderboard">
@@ -329,7 +334,7 @@ class App extends Component<{}, BridgeState> {
           </div>
         </header>
 
-        <main className="game">
+        <main className={'game ' + (s.running ? 'running' : 'idle')}>
           <div className="info">
             {s.running && endless && (
               <div className="info-row info-row-center">
@@ -368,23 +373,24 @@ class App extends Component<{}, BridgeState> {
 
           <div className="answers">
             {Array.from({ length: 10 }, (_, key) => (
-              <button key={key} className="answer-button" disabled={s.phase !== 'answering'} onClick={() => this.submit(key)}>
+              <button key={key} className="answer-button" disabled={!s.running || s.phase !== 'answering'} onClick={() => this.submit(key)}>
                 {key}
               </button>
             ))}
           </div>
 
-          <div className={'last ' + (s.lastPoints === 0 ? 'wrong' : 'correct')}>
-            {s.lastPoints === null ? '' : '+' + fmt(s.lastPoints)}
-          </div>
-
-          <div className="bottom">
-            <div className="score-or-seg">
-              <div className="score-box score-above" style={s.running ? undefined : { visibility: 'hidden' }} aria-hidden={!s.running}>
-                <div className="score-label">Score</div>
-                <div className="score-value">{fmt(s.score)}</div>
+          <div className="panel">
+            <div className="panel-top">
+              <div className="score-wrap" style={{ visibility: s.running ? 'visible' : 'hidden' }}>
+                <div className={'last ' + (s.lastPoints === 0 ? 'wrong' : 'correct')}>
+                  {s.lastPoints !== null ? '+' + fmt(s.lastPoints) : ''}
+                </div>
+                <div className="score-box">
+                  <div className="score-label">Score</div>
+                  <div className="score-value">{fmt(s.score)}</div>
+                </div>
               </div>
-              <div className="seg" style={s.running ? { visibility: 'hidden', pointerEvents: 'none' } : undefined} aria-hidden={s.running}>
+              <div className="seg" style={{ visibility: s.running ? 'hidden' : 'visible' }}>
                 <div className="seg-thumb" style={{ transform: s.mode === 'timed' ? 'translateX(100%)' : 'translateX(0%)' }} />
                 {(['endless', 'timed'] as Mode[]).map(m => (
                   <button key={m} className={'seg-btn' + (s.mode === m ? ' seg-on' : '')} onClick={() => this.setState({ mode: m })} tabIndex={s.running ? -1 : 0}>
@@ -393,11 +399,15 @@ class App extends Component<{}, BridgeState> {
                 ))}
               </div>
             </div>
+
             <button className="play" onClick={s.running ? this.restart : this.startGame}>
               {s.running ? '↻ Restart' : '▶ Play'}
             </button>
-            <div className="small-row">
-              <button className="outline-pill" onClick={() => { track('how_to_play_opened'); this.setState({ showHelp: true }) }}><span>How to play</span></button>
+
+            <div className="panel-bottom">
+              <div className="small-row" style={{ visibility: s.running ? 'hidden' : 'visible' }}>
+                <button className="outline-pill" onClick={() => { track('how_to_play_opened'); this.setState({ showHelp: true }) }} tabIndex={s.running ? -1 : 0}><span>How to play</span></button>
+              </div>
             </div>
           </div>
         </main>

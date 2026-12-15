@@ -138,7 +138,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
         <h2 className="card-title">{title}</h2>
         {result && <div className="final-score">{fmt(result.score)}</div>}
         {result && <p className="card-note">{MODE_LABEL[result.mode]}</p>}
-        {result && ranks && !made && <p className="card-note">You're #{ranks.daily} today.</p>}
+        {result && ranks && !made && <p className="card-note">You're #{ranks.daily} today</p>}
         {result && made && ranks && (
           <div className="chips">
             {madePeriods.map((p, i) => (
@@ -174,14 +174,14 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
             <div key={e.id} className={'lb-row' + (e.me ? ' lb-me' : '')}>
               <span className={'lb-rank' + (i < 3 ? ' gold' : '')}>{i + 1}</span>
               <span className="lb-name">{e.name}</span>
-              <span>{fmt(e.score)}</span>
+              <span className="lb-score">{fmt(e.score)}</span>
             </div>
           ))}
           {Array.from({ length: Math.max(0, TOP_N - rows.length) }, (_, j) => (
             <div key={'empty' + j} className="lb-row lb-empty">
               <span className="lb-rank">{rows.length + j + 1}</span>
               <span className="lb-name">&mdash;</span>
-              <span>&mdash;</span>
+              <span className="lb-score">&mdash;</span>
             </div>
           ))}
           {pinned !== null && (
@@ -189,7 +189,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
               <div className="lb-row lb-me">
                 <span className="lb-rank">{pinned}</span>
                 <span className="lb-name">You</span>
-                <span>{fmt(result!.score)}</span>
+                <span className="lb-score">{fmt(result!.score)}</span>
               </div>
             </div>
           )}
