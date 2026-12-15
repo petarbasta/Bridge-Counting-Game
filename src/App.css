@@ -317,7 +317,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 @keyframes confetti-fall { to { transform: translateY(900px) rotate(540deg); } }
 
 @media (max-width: 700px) {
-  .last { font-size: var(--m-last-font-size); transform: translateY(var(--m-last-pos)); }
+  .last { font-size: var(--m-last-font-size); min-height: calc(var(--m-last-font-size) * 1.2); transform: translateY(var(--m-last-pos)); }
   .score-label { font-size: var(--m-score-label-size); }
   .score-value { font-size: var(--m-score-value-size); }
 }
