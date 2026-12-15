@@ -150,7 +150,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
           <div>
             <div className="name-label"><span>Name</span><span>{name.length}/{MAX_NAME_LENGTH}</span></div>
             <div className="name-row">
-              <input className="text-input" autoFocus maxLength={MAX_NAME_LENGTH} value={name} placeholder="Your name"
+              <input className="text-input" maxLength={MAX_NAME_LENGTH} value={name} placeholder="Your name"
                 onChange={e => setName(e.target.value)} />
               <button type="submit" className="btn-solid small" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
             </div>
