@@ -4,7 +4,7 @@ service cloud.firestore {
     match /scores/{id} {
       allow read: if true;
       // Anyone can add a valid entry; entries can never be changed or deleted from the client.
-      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'solved', 'mode', 'day', 'week'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'mode', 'day', 'week'])
                     && request.resource.data.name is string
                     && request.resource.data.name.size() > 0
                     && request.resource.data.name.size() <= 20
@@ -12,8 +12,6 @@ service cloud.firestore {
                     && request.resource.data.score is int
                     && request.resource.data.score > 0 && request.resource.data.score <= 5000000
                     && request.resource.data.score % 100 == 0
-                    && request.resource.data.solved is int
-                    && request.resource.data.solved >= 0 && request.resource.data.solved <= 2000
                     && request.resource.data.day is string && request.resource.data.day.size() == 10
                     && request.resource.data.week is string && request.resource.data.week.size() == 10;
       allow update, delete: if false;

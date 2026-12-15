@@ -63,7 +63,6 @@ class App extends Component<{}, BridgeState> {
   answerStart = 0
   raf = 0
   gameScore = 0
-  solved = 0
   attempts = 0
   lives = LIVES
   limit = ENDLESS_START_MS
@@ -137,7 +136,6 @@ class App extends Component<{}, BridgeState> {
     cancelAnimationFrame(this.raf)
     const g = this.gen
     this.gameScore = 0
-    this.solved = 0
     this.attempts = 0
     this.lives = LIVES
     this.limit = ENDLESS_START_MS
@@ -203,7 +201,6 @@ class App extends Component<{}, BridgeState> {
     const wasLimit = this.limit
     this.gameScore += points
     this.attempts++
-    if (correct) this.solved++
     let penalty = false
     if (endless) {
       if (correct) this.limit = Math.max(ENDLESS_FLOOR_MS, this.limit * ENDLESS_DECAY)
@@ -278,8 +275,8 @@ class App extends Component<{}, BridgeState> {
 
   endGame() {
     this.gen++
-    const result: GameResult = { mode: this.state.mode, score: this.gameScore, solved: this.solved }
-    track('game_finished', { mode: result.mode, score: result.score, solved: result.solved })
+    const result: GameResult = { mode: this.state.mode, score: this.gameScore }
+    track('game_finished', { mode: result.mode, score: result.score })
     this.setState({
       running: false, phase: 'idle', showLeaderboard: true, result,
       shown: BLANK, outcome: 'neutral', lastPoints: null, score: 0,

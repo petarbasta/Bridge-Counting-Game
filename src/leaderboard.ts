@@ -2,7 +2,7 @@ import firebaseConfig from './firebaseConfig.json'
 
 export type Mode = 'endless' | 'timed'
 export type Period = 'daily' | 'weekly' | 'alltime'
-export type ScoreEntry = { id: string, name: string, score: number, solved: number }
+export type ScoreEntry = { id: string, name: string, score: number }
 export type Boards = Record<Period, ScoreEntry[]>
 export type ModeBoards = Record<Mode, Boards>
 
@@ -46,16 +46,16 @@ const KEY = `?key=${process.env.NODE_ENV === 'development' ? 'demo' : firebaseCo
 // Filler shown when a board has few or no real scores yet, so it's never empty.
 // Sorted into every board by score, so real scores push them down and eventually off the list.
 const BOTS: ScoreEntry[] = [
-  { id: 'bot-roger', name: 'Roger Bot', score: 100000, solved: 0 },
-  { id: 'bot-mark', name: 'Mark Bot', score: 90000, solved: 0 },
-  { id: 'bot-linda', name: 'Linda Bot', score: 80000, solved: 0 },
-  { id: 'bot-steve', name: 'Steve Bot', score: 70000, solved: 0 },
-  { id: 'bot-kevin', name: 'Kevin Bot', score: 60000, solved: 0 },
-  { id: 'bot-nancy', name: 'Nancy Bot', score: 50000, solved: 0 },
-  { id: 'bot-gary', name: 'Gary Bot', score: 40000, solved: 0 },
-  { id: 'bot-diane', name: 'Diane Bot', score: 30000, solved: 0 },
-  { id: 'bot-frank', name: 'Frank Bot', score: 20000, solved: 0 },
-  { id: 'bot-patty', name: 'Patty Bot', score: 10000, solved: 0 },
+  { id: 'bot-roger', name: 'Roger Bot', score: 100000 },
+  { id: 'bot-mark', name: 'Mark Bot', score: 90000 },
+  { id: 'bot-linda', name: 'Linda Bot', score: 80000 },
+  { id: 'bot-steve', name: 'Steve Bot', score: 70000 },
+  { id: 'bot-kevin', name: 'Kevin Bot', score: 60000 },
+  { id: 'bot-nancy', name: 'Nancy Bot', score: 50000 },
+  { id: 'bot-gary', name: 'Gary Bot', score: 40000 },
+  { id: 'bot-diane', name: 'Diane Bot', score: 30000 },
+  { id: 'bot-frank', name: 'Frank Bot', score: 20000 },
+  { id: 'bot-patty', name: 'Patty Bot', score: 10000 },
 ]
 
 const byScore = (a: ScoreEntry, b: ScoreEntry) => b.score - a.score
@@ -74,7 +74,6 @@ async function runQuery(structuredQuery: object): Promise<StoredScore[]> {
       id: String(r.document.name).split('/').pop() as string,
       name: String(f.name.stringValue),
       score: Number(f.score.integerValue),
-      solved: Number(f.solved.integerValue),
       mode: f.mode.stringValue as Mode,
       day: String(f.day.stringValue),
       week: String(f.week.stringValue),
@@ -99,7 +98,7 @@ async function remoteBoards(): Promise<ModeBoards> {
 }
 
 function strip(list: StoredScore[], mode: Mode): ScoreEntry[] {
-  const real = list.filter(s => s.mode === mode).map(s => ({ id: s.id, name: s.name, score: s.score, solved: s.solved }))
+  const real = list.filter(s => s.mode === mode).map(s => ({ id: s.id, name: s.name, score: s.score }))
   return [...real, ...BOTS].sort(byScore)
 }
 
@@ -129,7 +128,7 @@ export async function loadBoards(): Promise<BoardsResult> {
   }
 }
 
-export async function submitScore(name: string, mode: Mode, score: number, solved: number): Promise<string> {
+export async function submitScore(name: string, mode: Mode, score: number): Promise<string> {
   const clean = name.trim().slice(0, MAX_NAME_LENGTH)
   try {
     const res = await withTimeout(fetch(`${BASE}/scores${KEY}`, {
@@ -138,7 +137,6 @@ export async function submitScore(name: string, mode: Mode, score: number, solve
       body: JSON.stringify({ fields: {
         name: { stringValue: clean },
         score: { integerValue: String(score) },
-        solved: { integerValue: String(solved) },
         mode: { stringValue: mode },
         day: { stringValue: utcDay() },
         week: { stringValue: weekStart() },
@@ -150,7 +148,7 @@ export async function submitScore(name: string, mode: Mode, score: number, solve
   } catch (e) {
     const id = 'local-' + Date.now()
     const all = readLocal()
-    all.push({ id, name: clean, score, solved, mode, day: utcDay(), week: weekStart() })
+    all.push({ id, name: clean, score, mode, day: utcDay(), week: weekStart() })
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(all)) } catch (err) { /* ignore */ }
     return id
   }

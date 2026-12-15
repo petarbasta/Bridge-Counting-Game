@@ -5,7 +5,7 @@ import {
 } from './leaderboard'
 import { track } from './analytics'
 
-export type GameResult = { mode: Mode, score: number, solved: number }
+export type GameResult = { mode: Mode, score: number }
 
 type Props = {
   result: GameResult | null
@@ -79,7 +79,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
   const viewingResultMode = !!result && modeTab === result.mode
 
   const doSubmit = async (finalName: string) => {
-    const id = await submitScore(finalName, result!.mode, result!.score, result!.solved)
+    const id = await submitScore(finalName, result!.mode, result!.score)
     const local = id.startsWith('local-')
     track(local ? 'score_submit_failed' : 'score_submitted', {
       mode: result!.mode,
@@ -120,7 +120,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
     const saved = savedId ? data[modeTab][tab].find(e => e.id === savedId) : undefined
     const list: (ScoreEntry & { me?: boolean })[] = board.map(e => ({ ...e }))
     if (viewingResultMode && result && ranks && qualifies && ranks[tab] <= TOP_N) {
-      const me = saved || { id: 'me', name: name.trim() || 'You', score: result.score, solved: result.solved }
+      const me = saved || { id: 'me', name: name.trim() || 'You', score: result.score }
       list.splice(ranks[tab] - 1, 0, { ...me, me: true })
     }
     return list.slice(0, TOP_N)

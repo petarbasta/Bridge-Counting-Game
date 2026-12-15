@@ -9,10 +9,14 @@ export function track(name: string, params?: Record<string, string | number | bo
   }
 }
 
-// Buckets answer time so reports stay readable (avoids thousands of unique values).
+// Buckets answer time to match scoring.ts's point knots, so reports line up with
+// how many points an answer in that bucket was actually worth.
+const TIME_BUCKET_EDGES = [100, 300, 500, 750, 1000, 1500, 2000, 2500, 3000]
+
 export function timeBucket(ms: number): string {
-  if (ms < 2000) return '<2s'
-  if (ms < 4000) return '2-4s'
-  if (ms < 8000) return '4-8s'
-  return '8s+'
+  if (ms <= TIME_BUCKET_EDGES[0]) return `<=${TIME_BUCKET_EDGES[0]}ms`
+  for (let i = 1; i < TIME_BUCKET_EDGES.length; i++) {
+    if (ms <= TIME_BUCKET_EDGES[i]) return `${TIME_BUCKET_EDGES[i - 1]}-${TIME_BUCKET_EDGES[i]}ms`
+  }
+  return `${TIME_BUCKET_EDGES[TIME_BUCKET_EDGES.length - 1]}ms+`
 }
