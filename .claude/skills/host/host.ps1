@@ -118,10 +118,15 @@ if (-not $port) {
     $port = 5190
     while ((Get-Listeners $port) -or -not (Test-ForwardFree $port)) { $port++ }
     if ($port -ne 5190) { Write-Output "Port 5190 is taken by something else, so using $port." }
-    # A worktree shares the main checkout's dependencies through a junction
-    if (-not (Test-Path "$root\node_modules")) {
-        if (-not (Test-Path "$main\node_modules")) { Fail "no node_modules in $main" }
-        New-Item -ItemType Junction -Path "$root\node_modules" -Target "$main\node_modules" | Out-Null
+    # Worktrees sit inside the main checkout, so Node finds its dependencies without a copy or a link.
+    # A worktree with its own install (npm ci) uses that instead.
+    $packages = "$root\node_modules"
+    if (-not (Test-Path "$packages\react-scripts")) {
+        $packages = "$main\node_modules"
+        if (-not (Test-Path "$packages\react-scripts")) { Fail "dependencies are not installed in $main" }
+        if ((Get-Content "$root\package.json" -Raw) -ne (Get-Content "$main\package.json" -Raw)) {
+            Write-Output "package.json here differs from the main checkout's; if the app fails, run npm ci in $root"
+        }
     }
     # Create React App 4 crashes on Node 24, so use Node 16
     $node = npx -y -p node@16 -c "node -p process.execPath"
@@ -129,7 +134,7 @@ if (-not $port) {
     # CRA takes a port that Tailscale still forwards as busy; the forward is added back below
     if ((Get-Forward $port) -eq "127.0.0.1:$port") { & $tailscale serve "--tcp=$port" off | Out-Null; Start-Sleep 1 }
     $env:HOST = '127.0.0.1'; $env:PORT = "$port"; $env:BROWSER = 'none'
-    Start-Process cmd -WindowStyle Hidden -WorkingDirectory $root -ArgumentList "/c `"`"$node`" `"$root\node_modules\react-scripts\scripts\start.js`" > `"$temp\dev.log`" 2>&1`""
+    Start-Process cmd -WindowStyle Hidden -WorkingDirectory $root -ArgumentList "/c `"`"$node`" `"$packages\react-scripts\scripts\start.js`" `"$root\.`" > `"$temp\dev.log`" 2>&1`""
 }
 
 # Wait for both ports
