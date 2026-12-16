@@ -10,4 +10,4 @@ From the checkout the session is working in (a worktree when one is in use), run
 
 Show the user its notes and URLs. When they say "stop the server", run it again with `-Stop`.
 
-If it prints `ERROR:`, look into it (server logs are in `$env:TEMP\bridge-host`). Never stop unrelated programs, bind anything but 127.0.0.1, run `tailscale serve reset`, or change firewall settings without asking first. Before removing a worktree, delete its `node_modules` junction with `cmd /c rmdir node_modules`, so the main checkout's dependencies are not deleted with it.
+If it prints `ERROR:`, look into it (server logs are in `$env:TEMP\bridge-host`). Never stop unrelated programs, bind anything but 127.0.0.1, run `tailscale serve reset`, or change firewall settings without asking first. Worktrees use the main checkout's `node_modules`; never link one into a worktree. A branch that changes dependencies needs `npm ci` in its worktree.
