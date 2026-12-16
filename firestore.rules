@@ -1,20 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /scores/{id} {
+    function validEntry(e) {
+      return e.keys().hasOnly(['id', 'name', 'score'])
+        && e.id is string && e.id.size() > 0 && e.id.size() <= 40
+        && e.name is string && e.name.size() > 0 && e.name.size() <= 20
+        && e.score is int && e.score > 0 && e.score <= 5000000 && e.score % 100 == 0;
+    }
+    // Firestore rules can't loop, so each of the at-most-10 slots is checked individually.
+    function validEntries(entries) {
+      return entries is list && entries.size() <= 10
+        && (entries.size() < 1  || validEntry(entries[0]))
+        && (entries.size() < 2  || validEntry(entries[1]))
+        && (entries.size() < 3  || validEntry(entries[2]))
+        && (entries.size() < 4  || validEntry(entries[3]))
+        && (entries.size() < 5  || validEntry(entries[4]))
+        && (entries.size() < 6  || validEntry(entries[5]))
+        && (entries.size() < 7  || validEntry(entries[6]))
+        && (entries.size() < 8  || validEntry(entries[7]))
+        && (entries.size() < 9  || validEntry(entries[8]))
+        && (entries.size() < 10 || validEntry(entries[9]));
+    }
+    // One document per mode+period board, holding only its current top 10. The client always
+    // reads the live document and writes with a precondition (new doc, or unchanged since read),
+    // so two submissions racing for the same slot can't silently overwrite one another.
+    match /leaderboards/{boardId} {
       allow read: if true;
-      // Anyone can add a valid entry; entries can never be changed or deleted from the client.
-      allow create: if request.resource.data.keys().hasOnly(['name', 'score', 'mode', 'day', 'week'])
-                    && request.resource.data.name is string
-                    && request.resource.data.name.size() > 0
-                    && request.resource.data.name.size() <= 20
-                    && request.resource.data.mode in ['endless', 'timed']
-                    && request.resource.data.score is int
-                    && request.resource.data.score > 0 && request.resource.data.score <= 5000000
-                    && request.resource.data.score % 100 == 0
-                    && request.resource.data.day is string && request.resource.data.day.size() == 10
-                    && request.resource.data.week is string && request.resource.data.week.size() == 10;
-      allow update, delete: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['entries'])
+                            && validEntries(request.resource.data.entries);
+      allow delete: if false;
     }
   }
 }

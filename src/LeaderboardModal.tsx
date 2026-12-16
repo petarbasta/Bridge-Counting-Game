@@ -97,7 +97,7 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
     setSaving(true)
     saveName(finalName)
     const id = await doSubmit(finalName)
-    const fresh = await loadBoards()
+    const fresh = await loadBoards({ force: true })
     setData(fresh.boards)
     setLocal(fresh.local)
     setSavedId(id)

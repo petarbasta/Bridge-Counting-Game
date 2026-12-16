@@ -7,14 +7,15 @@ export type Boards = Record<Period, ScoreEntry[]>
 export type ModeBoards = Record<Mode, Boards>
 
 export const MODES: Mode[] = ['endless', 'timed']
+const PERIODS: Period[] = ['daily', 'weekly', 'alltime']
 // Highest level first
 export const PERIODS_HIGH_TO_LOW: Period[] = ['alltime', 'weekly', 'daily']
 export const TOP_N = 10
 export const MAX_NAME_LENGTH = 20
-const FETCH_LIMIT = 500
 const TIMEOUT_MS = 5000
 const NAME_KEY = 'bridge_player_name'
 const LOCAL_KEY = 'bridge_local_scores'
+const CACHE_TTL_MS = 10 * 60 * 1000
 
 type StoredScore = ScoreEntry & { mode: Mode, day: string, week: string }
 
@@ -38,9 +39,11 @@ function withTimeout<T>(p: Promise<T>): Promise<T> {
 // Talks to Firestore over its REST API, so no SDK is needed.
 // `npm start` uses the local Firestore emulator (never production data); builds use the real database.
 const EMULATOR_HOST = window.location.hostname === 'localhost' ? '127.0.0.1' : window.location.hostname
+const PROJECT_ID = process.env.NODE_ENV === 'development' ? 'demo-bridge' : firebaseConfig.projectId
 const BASE = process.env.NODE_ENV === 'development'
-  ? `http://${EMULATOR_HOST}:8081/v1/projects/demo-bridge/databases/(default)/documents`
-  : `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`
+  ? `http://${EMULATOR_HOST}:8081/v1/projects/${PROJECT_ID}/databases/(default)/documents`
+  : `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`
+const DOC_ROOT = `projects/${PROJECT_ID}/databases/(default)/documents`
 const KEY = `?key=${process.env.NODE_ENV === 'development' ? 'demo' : firebaseConfig.apiKey}`
 
 // Filler shown when a board has few or no real scores yet, so it's never empty.
@@ -60,41 +63,79 @@ const BOTS: ScoreEntry[] = [
 
 const byScore = (a: ScoreEntry, b: ScoreEntry) => b.score - a.score
 
-async function runQuery(structuredQuery: object): Promise<StoredScore[]> {
-  const res = await fetch(`${BASE}:runQuery${KEY}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], limit: FETCH_LIMIT, ...structuredQuery } }),
-  })
-  if (!res.ok) throw new Error('query failed: ' + res.status)
-  const rows: any[] = await res.json()
-  return rows.filter(r => r.document).map(r => {
-    const f = r.document.fields
-    return {
-      id: String(r.document.name).split('/').pop() as string,
-      name: String(f.name.stringValue),
-      score: Number(f.score.integerValue),
-      mode: f.mode.stringValue as Mode,
-      day: String(f.day.stringValue),
-      week: String(f.week.stringValue),
-    }
-  })
+// Each board is its own small document (at most TOP_N real entries), named so that daily and
+// weekly boards roll over automatically: a new day/week just means a doc that doesn't exist yet.
+function boardId(mode: Mode, period: Period): string {
+  if (period === 'alltime') return `alltime_${mode}`
+  if (period === 'daily') return `daily_${mode}_${utcDay()}`
+  return `weekly_${mode}_${weekStart()}`
 }
 
-const equals = (field: string, value: string) => ({
-  fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } },
-})
+type RawBoard = { entries: ScoreEntry[], exists: boolean, updateTime?: string }
 
-// Daily and weekly use a single equality filter (no composite index); all-time needs the
-// mode + score index in firestore.indexes.json.
+async function getBoard(mode: Mode, period: Period): Promise<RawBoard> {
+  const res = await fetch(`${BASE}/leaderboards/${boardId(mode, period)}${KEY}`)
+  if (res.status === 404) return { entries: [], exists: false }
+  if (!res.ok) throw new Error('board fetch failed: ' + res.status)
+  const doc = await res.json()
+  const values = doc.fields?.entries?.arrayValue?.values || []
+  const entries: ScoreEntry[] = values.map((v: any) => ({
+    id: String(v.mapValue.fields.id.stringValue),
+    name: String(v.mapValue.fields.name.stringValue),
+    score: Number(v.mapValue.fields.score.integerValue),
+  }))
+  return { entries, exists: true, updateTime: doc.updateTime }
+}
+
+function entriesValue(entries: ScoreEntry[]) {
+  return { arrayValue: { values: entries.map(e => ({
+    mapValue: { fields: {
+      id: { stringValue: e.id },
+      name: { stringValue: e.name },
+      score: { integerValue: String(e.score) },
+    } } })) } }
+}
+
+// Writes the whole board in one shot, guarded by a precondition so a concurrent writer can
+// never be silently clobbered: Firestore rejects the write if the document changed since we
+// read it (or already exists, for a brand-new board), and the caller retries from a fresh read.
+async function commitBoard(mode: Mode, period: Period, entries: ScoreEntry[], precondition: { exists: false } | { updateTime: string }): Promise<boolean> {
+  const name = `${DOC_ROOT}/leaderboards/${boardId(mode, period)}`
+  const res = await fetch(`${BASE}:commit${KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ writes: [{
+      update: { name, fields: { entries: entriesValue(entries) } },
+      currentDocument: precondition,
+    }] }),
+  })
+  return res.ok
+}
+
+// Re-reads the real board immediately before writing (never trusts the display cache), and
+// retries a few times if another submission races it for the same slot.
+async function tryQualifyAndWrite(mode: Mode, period: Period, entry: ScoreEntry): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const board = await getBoard(mode, period)
+    const last = board.entries[board.entries.length - 1]
+    const qualifies = board.entries.length < TOP_N || entry.score > last.score
+    if (!qualifies) return false
+    const next = [...board.entries, entry].sort(byScore).slice(0, TOP_N)
+    const ok = await commitBoard(mode, period, next, board.exists ? { updateTime: board.updateTime! } : { exists: false })
+    if (ok) return true
+  }
+  return false
+}
+
 async function remoteBoards(): Promise<ModeBoards> {
-  const [daily, weekly, endless, timed] = await Promise.all([
-    runQuery({ where: equals('day', utcDay()) }),
-    runQuery({ where: equals('week', weekStart()) }),
-    runQuery({ where: equals('mode', 'endless'), orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }] }),
-    runQuery({ where: equals('mode', 'timed'), orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }] }),
-  ])
-  return group(daily, weekly, { endless, timed })
+  const pairs = MODES.flatMap(m => PERIODS.map(p => ({ m, p })))
+  const boards = await Promise.all(pairs.map(({ m, p }) => getBoard(m, p)))
+  const out = {} as ModeBoards
+  pairs.forEach(({ m, p }, i) => {
+    if (!out[m]) out[m] = {} as Boards
+    out[m][p] = [...boards[i].entries, ...BOTS].sort(byScore)
+  })
+  return out
 }
 
 function strip(list: StoredScore[], mode: Mode): ScoreEntry[] {
@@ -102,9 +143,9 @@ function strip(list: StoredScore[], mode: Mode): ScoreEntry[] {
   return [...real, ...BOTS].sort(byScore)
 }
 
-function group(daily: StoredScore[], weekly: StoredScore[], alltime: Record<Mode, StoredScore[]>): ModeBoards {
+function group(daily: StoredScore[], weekly: StoredScore[], all: StoredScore[]): ModeBoards {
   const out = {} as ModeBoards
-  for (const m of MODES) out[m] = { daily: strip(daily, m), weekly: strip(weekly, m), alltime: strip(alltime[m], m) }
+  for (const m of MODES) out[m] = { daily: strip(daily, m), weekly: strip(weekly, m), alltime: strip(all, m) }
   return out
 }
 
@@ -115,38 +156,33 @@ function readLocal(): StoredScore[] {
 function localBoards(): ModeBoards {
   const all = readLocal()
   const day = utcDay(), week = weekStart()
-  return group(all.filter(s => s.day === day), all.filter(s => s.week === week), { endless: all, timed: all })
+  return group(all.filter(s => s.day === day), all.filter(s => s.week === week), all)
 }
 
 export type BoardsResult = { boards: ModeBoards, local: boolean }
 
-export async function loadBoards(): Promise<BoardsResult> {
-  try {
-    return { boards: await withTimeout(remoteBoards()), local: false }
-  } catch (e) {
-    return { boards: localBoards(), local: true }
-  }
+// Cached for CACHE_TTL_MS so replaying several games in a row doesn't re-fetch every board on
+// every game-over; pass { force: true } right after a write to see your own new placement.
+let cache: { result: BoardsResult, fetchedAt: number } | null = null
+
+export async function loadBoards(opts: { force?: boolean } = {}): Promise<BoardsResult> {
+  if (!opts.force && cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) return cache.result
+  const result = await (async (): Promise<BoardsResult> => {
+    try { return { boards: await withTimeout(remoteBoards()), local: false } }
+    catch (e) { return { boards: localBoards(), local: true } }
+  })()
+  cache = { result, fetchedAt: Date.now() }
+  return result
 }
 
 export async function submitScore(name: string, mode: Mode, score: number): Promise<string> {
   const clean = name.trim().slice(0, MAX_NAME_LENGTH)
+  const id = 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
+  const entry: ScoreEntry = { id, name: clean, score }
   try {
-    const res = await withTimeout(fetch(`${BASE}/scores${KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: {
-        name: { stringValue: clean },
-        score: { integerValue: String(score) },
-        mode: { stringValue: mode },
-        day: { stringValue: utcDay() },
-        week: { stringValue: weekStart() },
-      } }),
-    }))
-    if (!res.ok) throw new Error('save failed: ' + res.status)
-    const doc = await res.json()
-    return String(doc.name).split('/').pop() as string
+    await withTimeout(Promise.all(PERIODS.map(p => tryQualifyAndWrite(mode, p, entry))))
+    return id
   } catch (e) {
-    const id = 'local-' + Date.now()
     const all = readLocal()
     all.push({ id, name: clean, score, mode, day: utcDay(), week: weekStart() })
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(all)) } catch (err) { /* ignore */ }
