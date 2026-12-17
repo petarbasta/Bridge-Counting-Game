@@ -75,7 +75,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   align-items: center;
   gap: 12px;
 }
-.header-left { grid-column: 1; justify-self: start; visibility: hidden; pointer-events: none; }
+.header-left { grid-column: 1; justify-self: start; }
 .header h1 {
   grid-column: 2; justify-self: center; margin: 0; font-weight: 400;
   font-size: clamp(14px, 3.4vw, 26px); width: 100%; min-width: 0;
@@ -84,7 +84,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .header h1 .t1 { text-align: right; overflow: hidden; text-overflow: ellipsis; }
 .header h1 .sep { text-align: center; padding: 0 0.15em; }
 .header h1 .t2 { text-align: left; overflow: hidden; text-overflow: ellipsis; }
-.header-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 16px; }
+.header-right { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 16px; visibility: hidden; pointer-events: none; }
 .score-box { text-align: center; }
 .score-label { font-size: var(--score-label-size, 12px); color: var(--muted); letter-spacing: 0.3px; }
 .score-value { font-size: clamp(34px, 10vw, 48px); line-height: 1; font-family: var(--numfont); letter-spacing: 1px; }

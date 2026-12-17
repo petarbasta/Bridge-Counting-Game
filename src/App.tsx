@@ -6,7 +6,7 @@ import { Mode } from './leaderboard'
 import LeaderboardModal, { GameResult } from './LeaderboardModal'
 import HowToPlay from './HowToPlay'
 
-const HEART_PATH = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+const HEART_PATH ='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
 function HeartIcon({ className }: { className: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
@@ -297,6 +297,19 @@ class App extends Component<{}, BridgeState> {
     if (key.length === 1 && key >= '0' && key <= '9') this.submit(Number(key))
   }
 
+  // The live Leaderboard button sits top-left (a host page's sidebar can cover the top-right when
+  // the game is embedded); an invisible copy on the right keeps the title centred.
+  leaderboardPill(live: boolean) {
+    const label = <><span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span></>
+    if (!live) return <button className="pill" tabIndex={-1}>{label}</button>
+    return (
+      <button className="pill" aria-label="Leaderboard"
+        onClick={() => { track('leaderboard_opened'); this.setState({ showLeaderboard: true, result: null }) }}>
+        {label}
+      </button>
+    )
+  }
+
   render() {
     const s = this.state
     const endless = s.mode === 'endless'
@@ -318,17 +331,9 @@ class App extends Component<{}, BridgeState> {
       <div className={'app' + (s.shaking ? ' shake' : '')}>
         {s.shaking && <div className="flash" />}
         <header className="header">
-          <div className="header-left" aria-hidden="true">
-            <button className="pill" tabIndex={-1}>
-              <span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span>
-            </button>
-          </div>
+          <div className="header-left">{this.leaderboardPill(true)}</div>
           <h1><span className="t1">Basta Bridge</span><span className="sep"> | </span><span className="t2">Counting Game</span></h1>
-          <div className="header-right">
-            <button className="pill" onClick={() => { track('leaderboard_opened'); this.setState({ showLeaderboard: true, result: null }) }} aria-label="Leaderboard">
-              <span aria-hidden="true">🏆</span><span className="pill-label"> Leaderboard</span>
-            </button>
-          </div>
+          <div className="header-right" aria-hidden="true">{this.leaderboardPill(false)}</div>
         </header>
 
         <main className={'game ' + (s.running ? 'running' : 'idle')}>
