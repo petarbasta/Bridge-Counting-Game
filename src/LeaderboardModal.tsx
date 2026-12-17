@@ -138,7 +138,6 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
         <h2 className="card-title">{title}</h2>
         {result && <div className="final-score">{fmt(result.score)}</div>}
         {result && <p className="card-note">{MODE_LABEL[result.mode]}</p>}
-        {result && ranks && !made && <p className="card-note">You're #{ranks.daily} today</p>}
         {result && made && ranks && (
           <div className="chips">
             {madePeriods.map((p, i) => (
