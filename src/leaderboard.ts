@@ -194,6 +194,10 @@ export async function submitScore(name: string, mode: Mode, score: number): Prom
     all.push({ id, name: clean, score, mode, day: utcDay(), week: weekStart() })
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(all)) } catch (err) { /* ignore */ }
     return id
+  } finally {
+    // The cached boards are now out of date (even a timed-out write may have landed), so the next
+    // read must go to the server. Covers every route to the board: Save, closing the card, Play again.
+    cache = null
   }
 }
 
