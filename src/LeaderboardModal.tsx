@@ -52,15 +52,23 @@ export default function LeaderboardModal({ result, initialMode, onClose, onPlayA
   // Load boards; with a result, open on the highest board the score makes.
   useEffect(() => {
     let cancelled = false
-    loadBoards().then(({ boards, local }) => {
+    const makesBoard = (b: ModeBoards, p: Period) => rankOf(b[result!.mode][p], result!.score) <= TOP_N
+    ;(async () => {
+      let loaded = await loadBoards()
+      // The cache can be minutes old. Before celebrating a top-10 score, re-read the live boards
+      // so we never tell someone they made it when someone else just pushed them out.
+      if (result && qualifies && loaded.cached && PERIODS_HIGH_TO_LOW.some(p => makesBoard(loaded.boards, p))) {
+        const fresh = await loadBoards({ force: true })
+        if (!fresh.local) loaded = fresh // on a failed re-read, keep the cached boards
+      }
       if (cancelled) return
-      setData(boards)
-      setLocal(local)
+      setData(loaded.boards)
+      setLocal(loaded.local)
       if (result && qualifies) {
-        const best = PERIODS_HIGH_TO_LOW.find(p => rankOf(boards[result.mode][p], result.score) <= TOP_N)
+        const best = PERIODS_HIGH_TO_LOW.find(p => makesBoard(loaded.boards, p))
         if (best) { setTab(best); setCelebrate(true) }
       }
-    })
+    })()
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

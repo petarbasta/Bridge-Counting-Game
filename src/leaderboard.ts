@@ -159,19 +159,26 @@ function localBoards(): ModeBoards {
   return group(all.filter(s => s.day === day), all.filter(s => s.week === week), all)
 }
 
-export type BoardsResult = { boards: ModeBoards, local: boolean }
+// `cached` is true when the boards came from the in-memory cache rather than a fresh read.
+export type BoardsResult = { boards: ModeBoards, local: boolean, cached?: boolean }
 
 // Cached for CACHE_TTL_MS so replaying several games in a row doesn't re-fetch every board on
-// every game-over; pass { force: true } right after a write to see your own new placement.
-let cache: { result: BoardsResult, fetchedAt: number } | null = null
+// every game-over; pass { force: true } to bypass it (after a write, or to double-check a
+// score that looks like it makes a board). The cache is also dropped when the UTC day changes
+// (a new day, and on Mondays a new week, starts with empty boards).
+let cache: { result: BoardsResult, fetchedAt: number, day: string } | null = null
 
 export async function loadBoards(opts: { force?: boolean } = {}): Promise<BoardsResult> {
-  if (!opts.force && cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) return cache.result
+  const day = utcDay()
+  if (!opts.force && cache && cache.day === day && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
+    return { ...cache.result, cached: true }
+  }
   const result = await (async (): Promise<BoardsResult> => {
     try { return { boards: await withTimeout(remoteBoards()), local: false } }
     catch (e) { return { boards: localBoards(), local: true } }
   })()
-  cache = { result, fetchedAt: Date.now() }
+  // A failed read falls back to this device's scores; don't let that replace a good cached copy.
+  if (!result.local || !cache || cache.day !== day) cache = { result, fetchedAt: Date.now(), day }
   return result
 }
 
